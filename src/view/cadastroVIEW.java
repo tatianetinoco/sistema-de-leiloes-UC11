@@ -1,19 +1,9 @@
 package view;
 
-
 import dto.ProdutosDTO;
 import dao.ProdutosDAO;
 import view.listagemVIEW;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
-
-/**
- *
- * @author Adm
- */
 public class cadastroVIEW extends javax.swing.JFrame {
 
     /**
@@ -148,26 +138,55 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cadastroNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cadastroNomeActionPerformed
-        
-        
+
+
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
-        produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
+            String nome = cadastroNome.getText().trim();
+            String valor = cadastroValor.getText().trim();
+            String status = "A Venda";
+            
+            if (nome.isBlank() || valor.isBlank()) {
+                javax.swing.JOptionPane.showMessageDialog(this,"Favor preencher todos os campos!", "Atenção", javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
         
-        ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
+        try {
+            int valorProduto = Integer.parseInt(valor);
+            
+            if (valorProduto <= 0) {
+                javax.swing.JOptionPane.showMessageDialog(this,"Digite um valor maior que zero!", "Atenção",javax.swing.JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            
+            ProdutosDTO produto = new ProdutosDTO();
+            produto.setNome(nome);
+            produto.setValor(valorProduto);
+            produto.setStatus(status);
+
+            ProdutosDAO produtodao = new ProdutosDAO();
+            produtodao.cadastrarProduto(produto);
+            
+            javax.swing.JOptionPane.showMessageDialog(this,"O Produto foi cadastrado com sucesso!","Sucesso",javax.swing.JOptionPane.INFORMATION_MESSAGE);
+
+            cadastroNome.setText("");
+            cadastroValor.setText("");
+            cadastroNome.requestFocus();
+            
+        } catch (NumberFormatException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,"Digite um valor numérico válido!","Atenção",javax.swing.JOptionPane.WARNING_MESSAGE);
         
+        } catch (IllegalArgumentException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,e.getMessage(),"Atenção",javax.swing.JOptionPane.WARNING_MESSAGE);
+
+        } catch (RuntimeException e) {
+            javax.swing.JOptionPane.showMessageDialog(this,"Erro ao cadastrar produto no banco de dados!","Erro",javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
-        listagemVIEW listagem = new listagemVIEW(); 
+        listagemVIEW listagem = new listagemVIEW();
         listagem.setVisible(true);
     }//GEN-LAST:event_btnProdutosActionPerformed
 
