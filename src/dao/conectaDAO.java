@@ -7,7 +7,7 @@ import javax.swing.JOptionPane;
 
 public class conectaDAO {
 
-    public String url = "jdbc:mysql://localhost:3306/uc11";
+    public String url = "jdbc:mysql://localhost:3306/uc11?useSSL=false";;
     public String user = "root";
     public String password = "";
 
