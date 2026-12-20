@@ -116,4 +116,43 @@ public class ProdutosDAO {
         }
         return listagem;
     }
+    
+    public void venderProduto(int id) {
+
+    String sql = "UPDATE produtos SET status = ? WHERE id = ?";
+
+    conn = new conectaDAO().connectDB();
+
+    try {
+        if (conn == null) {
+            throw new SQLException("Não foi possível conectar ao banco de dados!");
+        }
+        prep = conn.prepareStatement(sql);
+        prep.setString(1, "Vendido");
+        prep.setInt(2, id);
+        prep.executeUpdate();
+
+    } catch (SQLException ex) {
+        System.out.println("Erro ao vender produto: " + ex.getMessage());
+        throw new RuntimeException("Erro ao realizar venda do produto!", ex);
+        
+    } finally {
+
+        try {
+            if (prep != null) {
+                prep.close();
+            }
+        } catch (SQLException ex) {
+            System.out.println("Erro ao fechar PreparedStatement: " + ex.getMessage());
+        }
+
+        try {
+            if (conn != null) {
+                conn.close();
+            }
+        } catch (SQLException ex) {
+            System.out.println("Erro ao fechar conexão: " + ex.getMessage());
+        }
+    }
+}
 }
