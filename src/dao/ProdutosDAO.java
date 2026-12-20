@@ -116,43 +116,89 @@ public class ProdutosDAO {
         }
         return listagem;
     }
-    
+
     public void venderProduto(int id) {
 
-    String sql = "UPDATE produtos SET status = ? WHERE id = ?";
+        String sql = "UPDATE produtos SET status = ? WHERE id = ?";
 
-    conn = new conectaDAO().connectDB();
-
-    try {
-        if (conn == null) {
-            throw new SQLException("Não foi possível conectar ao banco de dados!");
-        }
-        prep = conn.prepareStatement(sql);
-        prep.setString(1, "Vendido");
-        prep.setInt(2, id);
-        prep.executeUpdate();
-
-    } catch (SQLException ex) {
-        System.out.println("Erro ao vender produto: " + ex.getMessage());
-        throw new RuntimeException("Erro ao realizar venda do produto!", ex);
-        
-    } finally {
+        conn = new conectaDAO().connectDB();
 
         try {
-            if (prep != null) {
-                prep.close();
+            if (conn == null) {
+                throw new SQLException("Não foi possível conectar ao banco de dados!");
             }
-        } catch (SQLException ex) {
-            System.out.println("Erro ao fechar PreparedStatement: " + ex.getMessage());
-        }
+            prep = conn.prepareStatement(sql);
+            prep.setString(1, "Vendido");
+            prep.setInt(2, id);
+            prep.executeUpdate();
 
-        try {
-            if (conn != null) {
-                conn.close();
-            }
         } catch (SQLException ex) {
-            System.out.println("Erro ao fechar conexão: " + ex.getMessage());
+            System.out.println("Erro ao vender produto: " + ex.getMessage());
+            throw new RuntimeException("Erro ao realizar venda do produto!", ex);
+
+        } finally {
+
+            try {
+                if (prep != null) {
+                    prep.close();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Erro ao fechar PreparedStatement: " + ex.getMessage());
+            }
+
+            try {
+                if (conn != null) {
+                    conn.close();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Erro ao fechar conexão: " + ex.getMessage());
+            }
         }
     }
-}
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+        ArrayList<ProdutosDTO> listagem = new ArrayList<>();
+        String sql = "SELECT id, nome, valor, status FROM produtos WHERE status = ?";
+        conn = new conectaDAO().connectDB();
+
+        try {
+            if (conn == null) {
+                throw new SQLException("Não foi possível conectar ao banco de dados!");
+            }
+
+            prep = conn.prepareStatement(sql);
+            prep.setString(1, "Vendido");
+            resultset = prep.executeQuery();
+
+            while (resultset.next()) {
+                ProdutosDTO produto = new ProdutosDTO();
+                produto.setId(resultset.getInt("id"));
+                produto.setNome(resultset.getString("nome"));
+                produto.setValor(resultset.getInt("valor"));
+                produto.setStatus(resultset.getString("status"));
+                listagem.add(produto);
+            }
+
+        } catch (SQLException ex) {
+            System.out.println("Ocorreu um Erro ao listar produtos vendidos: " + ex.getMessage());
+            throw new RuntimeException("Ocorreu um Erro ao consultar produtos vendidos no banco de dados!", ex);
+
+        } finally {
+            try {
+                if (resultset != null) {
+                    resultset.close();
+                }
+                if (prep != null) {
+                    prep.close();
+                }
+                if (conn != null) {
+                    conn.close();
+                }
+            } catch (SQLException ex) {
+                System.out.println("Erro ao fechar conexão: " + ex.getMessage());
+            }
+        }
+        return listagem;
+    }
+
 }
