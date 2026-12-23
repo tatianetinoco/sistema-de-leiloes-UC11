@@ -9,7 +9,7 @@ public class conectaDAO {
 
     public String url = "jdbc:mysql://localhost:3306/uc11?useSSL=false";
     public String user = "root";
-    public String password = "1234asd@X";
+    public String password = ""; 
 
     public Connection connectDB() {
         Connection conn = null;
